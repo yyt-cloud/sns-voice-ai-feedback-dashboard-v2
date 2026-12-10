@@ -1,0 +1,6 @@
+node_modules/
+data/collected.json
+
+.env
+.env.*
+!.env.example

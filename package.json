@@ -1,0 +1,14 @@
+{
+  "name": "ai-voice-feedback-verified-data",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "node collector/collect.mjs",
+    "validate": "node validator/validate.mjs",
+    "enrich": "node enricher/enrich.mjs",
+    "update-data": "npm run collect && npm run validate && npm run enrich"
+  },
+  "dependencies": {
+    "google-play-scraper": "^10.1.2"
+  }
+}

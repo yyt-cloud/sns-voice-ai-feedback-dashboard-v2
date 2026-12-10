@@ -1,0 +1,37 @@
+name: Update v2 dynamic comments
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions uses UTC; 01:00 UTC = 09:00 Beijing, every Wednesday.
+    - cron: '0 1 * * 3'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm install
+      - run: npm run update-data
+        env:
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
+          PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DS }}
+          DEEPSEEK_MODEL: deepseek-chat
+      - name: Commit dynamic data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comments.json data/raw data/weekly data/rejected data/pending-review.json
+          git diff --cached --quiet || git commit -m "Update v2 dynamic comments"
+          git push
