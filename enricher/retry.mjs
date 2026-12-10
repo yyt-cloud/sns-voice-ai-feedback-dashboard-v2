@@ -1,6 +1,6 @@
 // Retry with validation feedback; only a newly validated model response is accepted.
 export async function askWithFeedback({stage,input,prompt,request,check,onFailure}) {
- const messages=[{role:'system',content:prompt},{role:'user',content:JSON.stringify(input)}];
+ const messages=[{role:'system',content:prompt},{role:'user',content:'Return a valid json object as instructed. Input data:\n'+JSON.stringify(input)}];
  let last;
  for(let attempt=1;attempt<=3;attempt++){
   let returned=null;
