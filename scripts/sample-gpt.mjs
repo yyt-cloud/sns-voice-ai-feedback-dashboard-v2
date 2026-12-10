@@ -6,6 +6,8 @@ import {spawnSync} from 'node:child_process';
 const root=process.cwd();
 const dir=await mkdtemp(path.join(tmpdir(),'voc-gpt-'));
 await cp(path.join(root,'prompts'),path.join(dir,'prompts'),{recursive:true});
+await writeFile(path.join(dir,'index.html'),'const allData = [];');
+await mkdir(path.join(dir,'data'),{recursive:true});
 const examples=[
  ['Aqua Voice','I use Aqua Voice because Apple STT is so frustrating.'],
  ['Simeji','AI翻訳モードをWi-Fi未接続でも使用できるようにして欲しいです。'],
@@ -14,7 +16,8 @@ const examples=[
  ['Wispr Flow',"I've got a heavy Scottish accent, and this is the best dictation I've ever come across."]
 ];
 const records=examples.map(([product,content_original],i)=>({id:`sample-${i+1}`,source:'user_example',source_id:String(i+1),product,content_original,raw_sha256:`sample-${i+1}`}));
-await writeFile(path.join(dir,'comments.json'),JSON.stringify({records,new_record_keys:records.map(r=>`${r.source}:${r.source_id}`)}));
+await writeFile(path.join(dir,'comments.json'),JSON.stringify({records:[]}));
+await writeFile(path.join(dir,'data/analysis-queue.json'),JSON.stringify({records}));
 const result=spawnSync(process.execPath,[path.join(root,'enricher/enrich.mjs')],{cwd:dir,env:process.env,stdio:'inherit'});
 await mkdir(path.join(root,'sample-results'),{recursive:true});
 await cp(path.join(dir,'comments.json'),path.join(root,'sample-results/results.json'));

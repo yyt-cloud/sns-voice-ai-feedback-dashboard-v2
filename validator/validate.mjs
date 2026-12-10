@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import {readJSON,atomic,staticRecords,contentKey,key,inWindow} from '../lib/data.mjs';
 const root = process.cwd();
 const input = JSON.parse(await readFile(path.join(root, 'data/collected.json'), 'utf8'));
 let previousPayload = { records: [] };
@@ -11,7 +12,10 @@ try {
 const previousRecords = Array.isArray(previousPayload.records) ? previousPayload.records : [];
 if (!Array.isArray(previousPayload.records)) throw new Error('Invalid existing comments.json; refusing to overwrite');
 const recordKey = record => `${record.source}:${record.source_id}`;
-const contentKey = record => `${record.product}:${String(record.content_original || '').trim().toLowerCase()}`;
+const baseline=await staticRecords(root);
+const queuePath=path.join(root,'data/analysis-queue.json');
+const queue=await readJSON(queuePath,{records:[]});
+if(!Array.isArray(queue.records))throw new Error('Invalid analysis queue');
 const required = ['source', 'source_id', 'product', 'platform', 'author', 'published_at', 'content_original', 'fetched_at', 'raw_sha256', 'evidence_ref', 'url'];
 const hosts = {
   'Google Play': new Set(['play.google.com']),
@@ -21,13 +25,15 @@ const hosts = {
   Reddit: new Set(['reddit.com', 'www.reddit.com']),
   'Hacker News': new Set(['news.ycombinator.com'])
 };
-const seenIds = new Set(previousRecords.map(recordKey));
-const seenContent = new Set(previousRecords.map(contentKey));
+const seenIds = new Set([...previousRecords,...queue.records,...baseline].map(recordKey));
+const seenContent = new Set([...previousRecords,...queue.records,...baseline].map(contentKey));
 const verified = [];
 const rejected = [];
 
 for (const record of input.records || []) {
   const reasons = [];
+  if(input.window&&!inWindow(record,input.window))reasons.push('outside:weekly_window');
+  if(baseline.some(r=>r.id&&r.id===record.id&&r.product===record.product))reasons.push('duplicate:static_id');
   for (const field of required) if (!String(record[field] ?? '').trim()) reasons.push(`missing:${field}`);
   if (!/^[a-f0-9]{64}$/i.test(record.raw_sha256 || '')) reasons.push('invalid:raw_sha256');
   if (record.verification_status !== 'official_api_verified') reasons.push('invalid:verification_status');
@@ -54,18 +60,8 @@ for (const record of input.records || []) {
 
 await mkdir(path.join(root, 'data/rejected'), { recursive: true });
 await writeFile(path.join(root, 'data/rejected/latest.json'), JSON.stringify(rejected, null, 2) + '\n');
-// The cumulative dynamic file is append-only in practice: old records are
-// copied first and remain byte-for-byte unchanged; only new verified records
-// are appended. A duplicate current-run record is rejected above.
-const cumulativeRecords = [...previousRecords, ...verified];
-const output = {
-  schema_version: '1.0',
-  generated_at: input.generated_at,
-  record_count: cumulativeRecords.length,
-  new_record_count: verified.length,
-  new_record_keys: verified.map(recordKey),
-  rejected_count: rejected.length,
-  records: cumulativeRecords
-};
-await writeFile(path.join(root, 'comments.json'), JSON.stringify(output, null, 2) + '\n');
-console.log(`Verified ${verified.length}; rejected ${rejected.length}.`);
+// Only fully analyzed reviews enter the published file. New records remain resumable.
+queue.records.push(...verified.map(r=>({...r,collection_window:input.window,enrichment_status:'pending'})));
+await atomic(queuePath,queue);
+await atomic(path.join(root,'data/validation.json'),{new_record_count:verified.length,rejected_count:rejected.length});
+console.log(`Queued ${verified.length}; rejected ${rejected.length}. Published records unchanged.`);

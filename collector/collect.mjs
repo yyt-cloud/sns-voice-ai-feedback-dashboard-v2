@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import gplay from 'google-play-scraper';
+import {weeklyWindow,inWindow} from '../lib/data.mjs';
 
 const root = process.cwd();
 const config = JSON.parse(await readFile(path.join(root, 'config/products.json'), 'utf8'));
@@ -292,9 +293,10 @@ await mkdir(weeklyDir, { recursive: true });
 const snapshot = {
   schema_version: '1.0',
   generated_at: fetchedAt,
-  records
+  window: weeklyWindow(new Date(fetchedAt)),
+  records: records.filter(r=>inWindow(r,weeklyWindow(new Date(fetchedAt))))
 };
 await writeFile(path.join(weeklyDir, `${runId}.json`), JSON.stringify(snapshot, null, 2) + '\n');
 await writeFile(path.join(root, 'data/collected.json'), JSON.stringify(snapshot, null, 2) + '\n');
-await writeFile(path.join(root, 'data/pending-review.json'), JSON.stringify({ schema_version: '1.0', generated_at: fetchedAt, records: pending }, null, 2) + '\n');
-console.log(`Collected ${records.length} official-product records; ${pending.length} public-API candidates require product relevance review.`);
+await writeFile(path.join(root, 'data/pending-review.json'), JSON.stringify({ schema_version: '1.0', generated_at: fetchedAt, records: pending.filter(r=>inWindow(r,snapshot.window)) }, null, 2) + '\n');
+console.log(`Collected ${snapshot.records.length} in-window official-product records; ${pending.length} public-API candidates require product relevance review.`);
