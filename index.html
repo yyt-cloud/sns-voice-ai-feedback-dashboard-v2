@@ -1210,7 +1210,8 @@
         const months=new Set(Array.from(select.options).map(o=>o.value).filter(v=>/^\d{4}-\d{2}$/.test(v)));
         for(const item of mergedData){
           const end=item.collection_window?.end;
-          const month=(end||item.date||item.published_at||'').slice(0,7);
+          if(!end)continue;
+          const month=end.slice(0,7);
           if(/^\d{4}-\d{2}$/.test(month))months.add(month);
         }
         const selected=select.value;
@@ -1538,9 +1539,10 @@
       const monthSelect = document.getElementById('monthSelect');
       const monthVal = monthSelect ? monthSelect.value : 'ALL-TIME';
 
-      let timeScopeText = monthVal === 'ALL-TIME' ? '全部年份' : '2026年度';
-      if (monthVal !== 'ALL-TIME' && monthVal !== '2026-ALL') {
-        timeScopeText = monthVal + '月';
+      let timeScopeText = monthVal === 'ALL-TIME' ? '全部年份' : monthVal.slice(0,4)+'年度';
+      if (/^\d{4}-\d{2}$/.test(monthVal)) {
+        const week=currentMonthWeeks.find(w=>w.key===document.getElementById('weekSelect').value);
+        timeScopeText = monthVal.slice(0,4)+'年'+(week ? week.label : Number(monthVal.slice(5))+'月');
       }
 
       const displayTitle = activeProduct === 'ALL' ? '🌐 ' + timeScopeText + ' 全量竞品综合舆情大看板' : '📌 ' + activeProduct + ' ' + timeScopeText + ' 专项舆情看板';
