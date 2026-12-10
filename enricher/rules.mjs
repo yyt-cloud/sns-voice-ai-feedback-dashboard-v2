@@ -21,6 +21,10 @@ export function validateCategories(value, dictionary) {
  if(!thirds.length || thirds.length>2 || new Set(thirds).size!==thirds.length) throw new Error('Expected one or two distinct third-level labels');
  const paths=thirds.map(t=>{if(!dictionary.has(t)) throw new Error('Unknown third-level label: '+t);return dictionary.get(t);});
  const expected=fields.map((_,i)=>[...new Set(paths.map(p=>p[i]))].join('\n'));
- if(expected.some((v,i)=>v!==parts[i])) throw new Error('Parent labels do not match ordered, deduplicated paths');
+ if(expected.some((v,i)=>v!==parts[i])) {
+  const error=new Error('Parent labels do not match ordered, deduplicated paths');
+  error.validation={mismatches:fields.flatMap((field,i)=>expected[i]===parts[i]?[]:[{field,received:parts[i],expected:expected[i]}]),legal_paths_for_returned_thirds:paths};
+  throw error;
+ }
  return Object.fromEntries(fields.map((k,i)=>[k,expected[i]]));
 }

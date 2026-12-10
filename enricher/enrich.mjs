@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {taxonomyFrom,validateCategories} from './rules.mjs';
+import {askWithFeedback} from './retry.mjs';
 
 const root=process.cwd(), dataPath=path.join(root,'comments.json');
 const apiKey=process.env.DEEPSEEK_API_KEY;
@@ -15,23 +16,29 @@ const payload=JSON.parse(await readFile(dataPath,'utf8'));
 const newKeys=new Set(payload.new_record_keys||[]);
 const pending=payload.records.filter(r=>newKeys.has(`${r.source}:${r.source_id}`)&&r.enrichment_sha256!==r.raw_sha256);
 const failed=[];let completed=0;
+let currentRecord;
+const diagnosticsDir=path.join(root,'data/enrichment');
+await mkdir(diagnosticsDir,{recursive:true});
+// Persist each failed attempt immediately so cancellation does not erase evidence.
+const attemptPath=path.join(diagnosticsDir,'attempts.jsonl');
+await writeFile(attemptPath,'');
 const labels={Positive:'积极',Negative:'消极',Neutral:'中立',Mixed:'折中'};
 async function save(){const tmp=dataPath+'.tmp';await writeFile(tmp,JSON.stringify(payload,null,2)+'\n');await rename(tmp,dataPath);}
 async function ask(stage,input,check,instruction=''){
- let last;
- for(let attempt=1;attempt<=3;attempt++){
-  let returned=null;
-  try{
-   const response=await fetch(base+'/chat/completions',{method:'POST',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:prompts[stage]+'\n'+instruction},{role:'user',content:JSON.stringify(input)}]})});
+ return askWithFeedback({stage,input,prompt:prompts[stage]+'\n'+instruction,check,
+  request:async messages=>{
+   const response=await fetch(base+'/chat/completions',{method:'POST',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages})});
    if(!response.ok) throw new Error(`AI HTTP ${response.status}`);
-   const body=await response.json();returned=JSON.parse(body.choices?.[0]?.message?.content||'null');return check(returned);
-  }catch(error){last={stage,attempt,reason:error.message,returned};console.warn(`${stage} attempt ${attempt}: ${error.message}`);}
- }
- const error=new Error(last.reason);error.detail=last;throw error;
+   const body=await response.json();return JSON.parse(body.choices?.[0]?.message?.content||'null');
+  },onFailure:async detail=>{
+   await writeFile(attemptPath,JSON.stringify({id:currentRecord.id,source:currentRecord.source,source_id:currentRecord.source_id,...detail})+'\n',{flag:'a'});
+   console.warn(`${stage} attempt ${detail.attempt}: ${detail.reason}`);
+  }});
 }
 function textField(key,allowEmpty=false){return v=>{if(!v||typeof v[key]!=='string'||(!allowEmpty&&!v[key].trim()))throw new Error('Invalid '+key);return v[key].trim();};}
 console.log(`Latest prompts: ${dictionary.size} classification paths; ${pending.length} NEW reviews to process.`);
 for(const source of pending){
+ currentRecord=source;
  try{
   const original={product:source.product,content_original:source.content_original};
   const result={};
