@@ -27,8 +27,12 @@ async function save(){const tmp=dataPath+'.tmp';await writeFile(tmp,JSON.stringi
 async function ask(stage,input,check,instruction=''){
  return askWithFeedback({stage,input,prompt:prompts[stage]+'\n'+instruction,check,
   request:async messages=>{
-   const response=await fetch(base+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages})});
-   if(!response.ok) throw new Error(`AI HTTP ${response.status}`);
+   const response=await fetch(base+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,response_format:{type:'json_object'},messages})});
+   if(!response.ok){
+    const detail=await response.json().catch(()=>({}));
+    const message=String(detail.error?.message||'').split(apiKey).join('[REDACTED]').replace(/sk-[A-Za-z0-9_-]+/g,'[REDACTED]').slice(0,800);
+    throw new Error(`AI HTTP ${response.status}: ${message}`);
+   }
    const body=await response.json();return JSON.parse(body.choices?.[0]?.message?.content||'null');
   },onFailure:async detail=>{
    await writeFile(attemptPath,JSON.stringify({id:currentRecord.id,source:currentRecord.source,source_id:currentRecord.source_id,...detail})+'\n',{flag:'a'});
