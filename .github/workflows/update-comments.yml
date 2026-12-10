@@ -26,8 +26,9 @@ jobs:
           REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
           PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-          DEEPSEEK_API_KEY: ${{ secrets.DS_YYT }}
-          DEEPSEEK_MODEL: deepseek-chat
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gbu-azure-gpt-6-luna
+          OPENAI_BASE_URL: https://gw.gburouter.com/v1
       - name: Upload analysis diagnostics
         if: always()
         uses: actions/upload-artifact@v4

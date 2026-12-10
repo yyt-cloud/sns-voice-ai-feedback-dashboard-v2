@@ -5,10 +5,10 @@ import {taxonomyFrom,validateCategories} from './rules.mjs';
 import {askWithFeedback} from './retry.mjs';
 
 const root=process.cwd(), dataPath=path.join(root,'comments.json');
-const apiKey=process.env.DEEPSEEK_API_KEY;
-if(!apiKey){console.log('DEEPSEEK_API_KEY missing; enrichment skipped.');process.exit(0);}
-const base=(process.env.DEEPSEEK_API_BASE||'https://api.deepseek.com').replace(/\/$/,'');
-const model=process.env.DEEPSEEK_MODEL||'deepseek-chat';
+const apiKey=process.env.OPENAI_API_KEY;
+if(!apiKey)throw new Error('OPENAI_API_KEY missing; enrichment cannot run');
+const base=(process.env.OPENAI_BASE_URL||'https://gw.gburouter.com/v1').replace(/\/$/,'');
+const model=process.env.OPENAI_MODEL||'gbu-azure-gpt-6-luna';
 const prompts=Object.fromEntries(await Promise.all(['translation','summary','sentiment','taxonomy','filter'].map(async k=>[k,await readFile(path.join(root,'prompts',k+'.md'),'utf8')])));
 const dictionary=taxonomyFrom(prompts.taxonomy);
 const promptHash=createHash('sha256').update(JSON.stringify(prompts)).digest('hex');
@@ -27,7 +27,7 @@ async function save(){const tmp=dataPath+'.tmp';await writeFile(tmp,JSON.stringi
 async function ask(stage,input,check,instruction=''){
  return askWithFeedback({stage,input,prompt:prompts[stage]+'\n'+instruction,check,
   request:async messages=>{
-   const response=await fetch(base+'/chat/completions',{method:'POST',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages})});
+   const response=await fetch(base+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages})});
    if(!response.ok) throw new Error(`AI HTTP ${response.status}`);
    const body=await response.json();return JSON.parse(body.choices?.[0]?.message?.content||'null');
   },onFailure:async detail=>{
@@ -60,7 +60,7 @@ for(const source of pending){
    result.voice_relevance=voice.decision;result.voice_evidence=voice.evidence;result.voice_reason=voice.reason;
    result.is_voice_related=voice.decision==='不确定'?null:voice.decision==='明确相关';
   }
-  Object.assign(source,result,{sentimentLabel:labels[result.sentiment],enrichment_provider:'deepseek',enrichment_model:model,enrichment_sha256:source.raw_sha256,enrichment_prompt_sha256:promptHash,enriched_at:new Date().toISOString(),enrichment_status:'complete'});
+  Object.assign(source,result,{sentimentLabel:labels[result.sentiment],enrichment_provider:'gbu-gpt-gateway',enrichment_model:model,enrichment_sha256:source.raw_sha256,enrichment_prompt_sha256:promptHash,enriched_at:new Date().toISOString(),enrichment_status:'complete'});
   completed++;await save();console.log(`Completed ${completed}/${pending.length}; ${source.id}`);
  }catch(error){
   source.enrichment_status='pending';
