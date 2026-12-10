@@ -34,6 +34,7 @@ await writeFile(attemptPath,'');
 const labels={Positive:'积极',Negative:'消极',Neutral:'中立',Mixed:'折中'};
 async function save(){await atomic(dataPath,payload);await atomic(queuePath,queue);}
 async function ask(stage,input,check,instruction=''){
+ if(currentRecord.review_issues)instruction+='\n上次语义审校意见（仅供复核，仍以原文及分类字典为准）：'+currentRecord.review_issues;
  const cacheKey=createHash('sha256').update(JSON.stringify({stage,input,instruction,promptHash,model})).digest('hex');
  currentRecord.analysis_cache ||= {};
  if(Object.hasOwn(currentRecord.analysis_cache,cacheKey))return check(currentRecord.analysis_cache[cacheKey]);
@@ -81,10 +82,10 @@ for(const source of pending){
   }
   const review=await ask('review',{...original,...result},v=>{
    if(typeof v?.approved!=='boolean'||!Array.isArray(v.issues)||v.issues.some(i=>typeof i!=='string'))throw new Error('Invalid review result');return v;
-  });
-  if(!review.approved){source.analysis_cache={};throw new Error('Semantic review: '+review.issues.join('; '));}
+  },'分类字典与口径如下；不要仅凭父级名称的字面含义额外收紧纳入条件：\n'+prompts.taxonomy);
+  if(!review.approved){source.review_issues=review.issues.join('; ');source.analysis_cache={};throw new Error('Semantic review: '+review.issues.join('; '));}
   Object.assign(source,result,{sentimentLabel:labels[result.sentiment],enrichment_provider:'gbu-gpt-gateway',enrichment_model:model,enrichment_sha256:source.raw_sha256,enrichment_prompt_sha256:promptHash,enriched_at:new Date().toISOString(),enrichment_status:'complete'});
-  const published={...source};delete published.analysis_cache;delete published.last_error;
+  const published={...source};delete published.analysis_cache;delete published.last_error;delete published.review_issues;
   if(!publishedKeys.has(key(source))&&!publishedContents.has(contentKey(source))){payload.records.push(published);publishedKeys.add(key(source));publishedContents.add(contentKey(source));}
   queue.records=queue.records.filter(r=>r!==source);
   payload.record_count=payload.records.length;payload.generated_at=new Date().toISOString();
