@@ -1,0 +1,152 @@
+{
+  "prompt_sha256": "39f76b3e313341b4f5df62ace0c146f3c685d666b9b56d93b063aaf919d50b36",
+  "total": 100,
+  "completed": 76,
+  "remaining": 269,
+  "failed": [
+    {
+      "id": "GP-77bc9d9c-716a-426f-9e64-5e6c79d6a096",
+      "source": "google_play",
+      "source_id": "77bc9d9c-716a-426f-9e64-5e6c79d6a096",
+      "reason": "Semantic review: 摘要将“stuck on permit to show on all apps”扩展为“无法继续使用”；原文只明确说卡在该权限处，未明确说明无法继续使用整个应用，属于未明示的结果推断。; 分类存在口径歧义：原文说明卡在“允许在所有应用上显示”的权限处，但未明确说明授权操作失败、无法完成或反复请求，尚不足以确定为“权限授权问题”，需待审。"
+    },
+    {
+      "id": "GP-108c5bdf-60c8-4ff0-abac-09a5a07a3a64",
+      "source": "google_play",
+      "source_id": "108c5bdf-60c8-4ff0-abac-09a5a07a3a64",
+      "reason": "Semantic review: 分类待审：原文具体称赞应用能理解用户想表达的内容并生成“perfect sentence”，并非没有具体维度的总体评价；但原文没有明确说明这是语音识别、文本处理或其他具体功能。因此“综合使用评价”可能是在用总体评价兜底，现有证据也不足以确定更具体标签。"
+    },
+    {
+      "id": "GP-e66ce0e9-faa7-4457-8199-237de5eaea53",
+      "source": "google_play",
+      "source_id": "e66ce0e9-faa7-4457-8199-237de5eaea53",
+      "reason": "Semantic review: summary遗漏原文“It will not be good for you”（“它对你不会有好处”）这一明确负面评价，导致评论中的正负矛盾未被保留。; sentiment标为Positive未反映原文同时包含的明确负面评价；该评论呈现正负并存，应复核情感标注。"
+    },
+    {
+      "id": "GP-41d6501b-e913-4f50-98d8-e02f6aaaf3ad",
+      "source": "google_play",
+      "source_id": "41d6501b-e913-4f50-98d8-e02f6aaaf3ad",
+      "reason": "Semantic review: 分类错误：原文“Beautiful...”及摘要“用户称赞产品很漂亮”表达了有意义的总体正面评价，未指出具体功能或维度，应归入“综合使用评价 / 整体评价与信任 / 综合使用评价”，而非“其他”。"
+    },
+    {
+      "id": "GP-3cd597a3-feb1-4fb2-ac32-39d21feecea3",
+      "source": "google_play",
+      "source_id": "3cd597a3-feb1-4fb2-ac32-39d21feecea3",
+      "reason": "Semantic review: 分类待审：原文只说找不到“wispr bubble”，没有说明它是用于听写的悬浮按钮或系统扩展入口，不能据此确定为“系统扩展入口”。; 摘要将“找不到 Wispr bubble”与“认为应用完全无用”写成因果关系（“因此”）；原文虽连续表达这两点，但未明确说明前者导致后者。"
+    },
+    {
+      "id": "GP-aa8fab31-0d6a-4dd6-8798-fd5d55e45373",
+      "source": "google_play",
+      "source_id": "aa8fab31-0d6a-4dd6-8798-fd5d55e45373",
+      "reason": "Semantic review: 分类标签“语法修正”证据不足：原文只笼统称应用会修正“all the mistakes”，没有明确提及语法或句法错误；“makes it make sense”明确支持表达连贯。当前标签把未说明的错误类型具体化了。"
+    },
+    {
+      "id": "GP-e0e14efc-cfff-4a9d-949f-e4d6ddd02cba",
+      "source": "google_play",
+      "source_id": "e0e14efc-cfff-4a9d-949f-e4d6ddd02cba",
+      "reason": "Semantic review: 分类存在歧义：原文称“completely corrects your speech-to-text”，但未明确是语音识别错词修正，还是转写后的文本加工；输出将其确定为“普通词句识别”，证据不足以排除其他处理类型，需待审。"
+    },
+    {
+      "id": "GP-65688605-08e7-4c7b-9332-7f5ee3225bc7",
+      "source": "google_play",
+      "source_id": "65688605-08e7-4c7b-9332-7f5ee3225bc7",
+      "reason": "Semantic review: 译文将“coordinates everything”译为“统筹安排所有事情”，可能表达为安排、管理所有事务；原文没有明确说它会安排事务，属于语义偏移。; 摘要称“快速撰写邮件”，原文是“helps me send emails quickly”（帮助我快速发送邮件），未明确说撰写速度快。"
+    },
+    {
+      "id": "GP-a5544104-44fd-4ae2-b7ab-24539f4218ab",
+      "source": "google_play",
+      "source_id": "a5544104-44fd-4ae2-b7ab-24539f4218ab",
+      "reason": "Semantic review: 原文“Fake advertising.”直接评价广告内容具有虚假或误导性；输出归为“其他”遗漏了广告内容评价，按字典更适合“广告与商业宣传 > 广告内容与展示体验”。"
+    },
+    {
+      "id": "GP-311c8ce0-58b9-422b-bf2d-bb5ce546e1b7",
+      "source": "google_play",
+      "source_id": "311c8ce0-58b9-422b-bf2d-bb5ce546e1b7",
+      "reason": "Semantic review: 分类将同一主题拆成“减少手动打字负担”和“效率”两个标签。原文称可“不用打字”发送消息，并未明确评价节省时间或单位时间产出；“quick messages”不足以单独支持“效率”标签，应仅保留“减少手动打字负担”。"
+    },
+    {
+      "id": "GP-3a571223-b935-4e3b-9b95-8a9221ae352d",
+      "source": "google_play",
+      "source_id": "3a571223-b935-4e3b-9b95-8a9221ae352d",
+      "reason": "Semantic review: 原文称“there is just one thing wrong”，并认为产品会让人“too obsessed”，表达的是负面评价；输出的sentiment为“Positive”，与原文情感不符。"
+    },
+    {
+      "id": "GP-96cfeba7-661d-4cdc-9401-515fad5a0746",
+      "source": "google_play",
+      "source_id": "96cfeba7-661d-4cdc-9401-515fad5a0746",
+      "reason": "Semantic review: 分类待审：原文除整体称赞外，还明确提到会录下正在观看者的声音并复制；现有“综合使用评价”要求没有具体功能或价值维度，不能覆盖这一具体问题。该描述是否属于非预期采集，或是其他音频处理问题，原文不足以明确判定，需复核，不应直接保留当前分类。"
+    },
+    {
+      "id": "GP-b6a234a8-daf6-4be0-8c74-6c63cd61b66f",
+      "source": "google_play",
+      "source_id": "b6a234a8-daf6-4be0-8c74-6c63cd61b66f",
+      "reason": "Semantic review: 摘要将“Wispr Flow saved it”具体解释为“让自己不再受 ChatGPT 语音转文字功能的困扰”，原文只说 Wispr Flow 挽救了局面，未明确表达困扰已消失。; 分类“产品依赖与工具替代”要求明确表达选择或替代其他工具；原文虽提到 ChatGPT 语音转文字和 Wispr Flow，但未明确说明 Wispr Flow 替代了 ChatGPT，标签依据不足，需待审。"
+    },
+    {
+      "id": "GP-8a0ea5d6-c1ae-48c6-88c6-a2417e417492",
+      "source": "google_play",
+      "source_id": "8a0ea5d6-c1ae-48c6-88c6-a2417e417492",
+      "reason": "Semantic review: 原文称应用“reads other languages”，含义存在歧义；译文按字面译为“朗读其他语言”，但摘要将其解释为“支持英语”并能“准确识别”其他语言，原文没有明确说明是语音识别，也未明确评价准确性。因此摘要和“语种支持”分类缺乏足够明确的原文依据，需待审。"
+    },
+    {
+      "id": "GP-06195dc1-79c3-4809-af81-a53451257966",
+      "source": "google_play",
+      "source_id": "06195dc1-79c3-4809-af81-a53451257966",
+      "reason": "Semantic review: 分类遗漏独立主题：原文分别称产品“saves valuable time”及“reduces typing effort”，summary也写明“省时省力”。输出仅标注“效率”，未覆盖明确的减少手动打字负担主题；这两项是字典中分别定义的收益，且未体现唯一主次。"
+    },
+    {
+      "id": "GP-20d5d222-a5d8-4602-a737-bf7fd272bf8f",
+      "source": "google_play",
+      "source_id": "20d5d222-a5d8-4602-a737-bf7fd272bf8f",
+      "reason": "Semantic review: summary称其能“准确处理”印地语和英语输入，但原文只称应用在两种语言上“表现得很棒”，未明确评价识别准确性；“准确”添加了原文未表达的具体质量维度。"
+    },
+    {
+      "id": "GP-62c58112-9c6d-4596-8146-16a98978f3b8",
+      "source": "google_play",
+      "source_id": "62c58112-9c6d-4596-8146-16a98978f3b8",
+      "reason": "Semantic review: 分类证据不足：原文只说 Google 无法正确理解问题、Wispr Flow“运行得非常好”，没有明确说明涉及语音听写或词句识别；summary将其概括为“准确理解提问”，仍不足以确认是语音识别。因此“语音识别与转写 / 词句识别与词典 / 普通词句识别”缺少原文支持，需待审。"
+    },
+    {
+      "id": "GP-61b44ce1-bfa1-4f27-825b-925ac1959eab",
+      "source": "google_play",
+      "source_id": "61b44ce1-bfa1-4f27-825b-925ac1959eab",
+      "reason": "Semantic review: 情感存在歧义：原文直译为“这个应用对不识字的人来说不错”，字面偏正向；😂可能暗示讽刺，但不足以单独确认负向，因此sentiment标为Negative需待审。"
+    },
+    {
+      "id": "GP-ae31dd8a-580c-4e30-ba76-6dfaa233d3fe",
+      "source": "google_play",
+      "source_id": "ae31dd8a-580c-4e30-ba76-6dfaa233d3fe",
+      "reason": "Semantic review: 摘要将原文“the app ... was peeping on all my screens”（用户断言应用在窥视其所有屏幕）改写为“因担忧应用持续监控屏幕”，把明确指控弱化为未表达的担忧，未忠实保留原文立场。; 分类存在待审歧义：原文断言应用正在窥视屏幕，而“隐私安全顾虑与告警”对应一般隐私疑问或潜在风险担忧；字典没有明确的屏幕监控类别，需确认该断言是否可归入此标签。"
+    },
+    {
+      "id": "GP-7db67362-1446-4031-8038-0050271f9002",
+      "source": "google_play",
+      "source_id": "7db67362-1446-4031-8038-0050271f9002",
+      "reason": "Semantic review: summary将原文“It’s actually really good”概括为“很好用”，把笼统好评具体化为易用性评价，原文未表达这一点。; category_lvl3“付费价值”要求明确评价费用与功能或收益是否相称；原文只表示会支付年费，并未明确作出这种价值比较，现有标签缺乏充分依据。"
+    },
+    {
+      "id": "GP-008d5e0e-be49-4440-a00a-06c6ee4e8da0",
+      "source": "google_play",
+      "source_id": "008d5e0e-be49-4440-a00a-06c6ee4e8da0",
+      "reason": "Semantic review: summary将原文“flagged by my ... antivirus”概括为“被拦截”，把被杀毒软件标记/告警说成已拦截；原文没有明确说明杀毒软件阻止了产品运行。; 分类存在待审歧义：原文只明确说杀毒软件反复标记 Wispr Flow，未明确说明发生运行阻断或兼容冲突，因此“安全软件兼容”的纳入依据不足，需结合具体语境核实；也可能只是安全软件告警。; 分类把“安全软件兼容”和“反馈处理与开发者沟通体验”拆成两个标签，但原文对未与杀毒软件公司进行 B2B 沟通的批评，是围绕反复被标记这一同一问题的处理方式，未明确构成独立反馈主题；第二个标签缺乏独立主题依据。"
+    },
+    {
+      "id": "GP-11c9d968-1ae5-46bb-a754-95313d1d49fa",
+      "source": "google_play",
+      "source_id": "11c9d968-1ae5-46bb-a754-95313d1d49fa",
+      "reason": "Semantic review: summary称用户因“使用量受限且……让人以为可以免费使用”而停止使用，把免费使用的印象也写成停止使用的原因；原文只明确说使用量限制导致停止使用，随后将免费应用的印象与评分降至两星相关联。"
+    },
+    {
+      "id": "GP-7af0055c-d2a3-4b5e-960f-739e8bf23bdc",
+      "source": "google_play",
+      "source_id": "7af0055c-d2a3-4b5e-960f-739e8bf23bdc",
+      "reason": "Semantic review: 译文将原文“I doesn't have Zulu language”译为“我没有祖鲁语”，把主语处理成用户本人；结合摘要所表达的产品语言支持问题，应译为“它不支持祖鲁语”或“没有祖鲁语支持”。"
+    },
+    {
+      "id": "GP-4d83ec7d-9c80-4d81-9077-726bf00921fc",
+      "source": "google_play",
+      "source_id": "4d83ec7d-9c80-4d81-9077-726bf00921fc",
+      "reason": "Semantic review: 摘要遗漏了原文中“我把这个应用删了”的重要使用状态；该信息可能影响对评论情感和主要主题的判断，且其与后文赞扬 Wispr 的关系不够明确，需待审。; 摘要遗漏了独立诉求：“有没有办法让 Wispr 在按下按钮时自动暂停音乐？”现有分类也未覆盖此诉求；它涉及音频功能与听写的配合，应评估是否增加“使用性能与兼容性 > 平台与外部应用兼容 > 音频功能兼容”路径。"
+    }
+  ]
+}
