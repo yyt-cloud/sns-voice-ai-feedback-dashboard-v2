@@ -1240,25 +1240,10 @@
 
       const weeks = [];
       wednesdays.forEach((wedDay, idx) => {
-        const wedDate = new Date(year, month - 1, wedDay);
-        const thuDate = new Date(year, month - 1, wedDay - 6); // 往前推 6 天即为上周四
-
-        const formatDt = dt => {
-          const y = dt.getFullYear();
-          const m = pad(dt.getMonth() + 1);
-          const d = pad(dt.getDate());
-          return { str: y + '-' + m + '-' + d, label: m + '-' + d };
-        };
-
-        const startObj = formatDt(thuDate);
-        const endObj = formatDt(wedDate);
-
-        weeks.push({
-          key: 'W' + (idx + 1),
-          label: '第' + (idx + 1) + '周 (' + startObj.label + ' 周四 ~ ' + endObj.label + ' 周三, 7天)',
-          startStr: startObj.str,
-          endStr: endObj.str
-        });
+        const end=new Date(Date.UTC(year,month-1,wedDay,1));
+        const start=new Date(+end-7*86400000);
+        weeks.push({key:'W'+(idx+1),label:month+'月第'+(idx+1)+'周（周三09:00截止）',
+          start:start.toISOString(),end:end.toISOString()});
       });
 
       return weeks;
@@ -1310,10 +1295,10 @@
         if (weekVal && weekVal !== 'ALL' && currentMonthWeeks.length > 0) {
           const targetWeek = currentMonthWeeks.find(w => w.key === weekVal);
           if (targetWeek) {
-            // 7天完整跨月过滤（周四至周三）
+            // 北京时间周三09:00，含起点不含终点。
             monthItems = mergedData.filter(d => {
-              const dt = (d.date || d.published_at || '').substring(0, 10);
-              return dt >= targetWeek.startStr && dt <= targetWeek.endStr;
+              const dt=Date.parse(d.published_at||String(d.date||'').replace(' ','T')+'+08:00');
+              return dt>=Date.parse(targetWeek.start)&&dt<Date.parse(targetWeek.end);
             });
           }
         }
