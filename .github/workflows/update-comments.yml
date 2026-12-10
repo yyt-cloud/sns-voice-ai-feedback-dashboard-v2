@@ -26,7 +26,7 @@ jobs:
           REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
           PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-          DEEPSEEK_API_KEY: ${{ secrets.DS }}
+          DEEPSEEK_API_KEY: ${{ secrets.DS_YYT }}
           DEEPSEEK_MODEL: deepseek-chat
       - name: Commit dynamic data
         run: |
