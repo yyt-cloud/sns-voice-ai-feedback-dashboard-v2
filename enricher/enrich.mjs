@@ -1,149 +1,67 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {taxonomyFrom,validateCategories} from './rules.mjs';
 
-const root = process.cwd();
-const dataPath = path.join(root, 'comments.json');
-const apiKey = process.env.DEEPSEEK_API_KEY;
-const apiBase = process.env.DEEPSEEK_API_BASE || 'https://api.deepseek.com';
-const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-const batchSize = Math.max(1, Math.min(20, Number(process.env.ENRICH_BATCH_SIZE || 10)));
-
-if (!apiKey) {
-  console.log('DEEPSEEK_API_KEY is not configured; enrichment skipped.');
-  process.exit(0);
+const root=process.cwd(), dataPath=path.join(root,'comments.json');
+const apiKey=process.env.DEEPSEEK_API_KEY;
+if(!apiKey){console.log('DEEPSEEK_API_KEY missing; enrichment skipped.');process.exit(0);}
+const base=(process.env.DEEPSEEK_API_BASE||'https://api.deepseek.com').replace(/\/$/,'');
+const model=process.env.DEEPSEEK_MODEL||'deepseek-chat';
+const prompts=Object.fromEntries(await Promise.all(['translation','summary','sentiment','taxonomy','filter'].map(async k=>[k,await readFile(path.join(root,'prompts',k+'.md'),'utf8')])));
+const dictionary=taxonomyFrom(prompts.taxonomy);
+const promptHash=createHash('sha256').update(JSON.stringify(prompts)).digest('hex');
+const payload=JSON.parse(await readFile(dataPath,'utf8'));
+const newKeys=new Set(payload.new_record_keys||[]);
+const pending=payload.records.filter(r=>newKeys.has(`${r.source}:${r.source_id}`)&&r.enrichment_sha256!==r.raw_sha256);
+const failed=[];let completed=0;
+const labels={Positive:'积极',Negative:'消极',Neutral:'中立',Mixed:'折中'};
+async function save(){const tmp=dataPath+'.tmp';await writeFile(tmp,JSON.stringify(payload,null,2)+'\n');await rename(tmp,dataPath);}
+async function ask(stage,input,check,instruction=''){
+ let last;
+ for(let attempt=1;attempt<=3;attempt++){
+  let returned=null;
+  try{
+   const response=await fetch(base+'/chat/completions',{method:'POST',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:prompts[stage]+'\n'+instruction},{role:'user',content:JSON.stringify(input)}]})});
+   if(!response.ok) throw new Error(`AI HTTP ${response.status}`);
+   const body=await response.json();returned=JSON.parse(body.choices?.[0]?.message?.content||'null');return check(returned);
+  }catch(error){last={stage,attempt,reason:error.message,returned};console.warn(`${stage} attempt ${attempt}: ${error.message}`);}
+ }
+ const error=new Error(last.reason);error.detail=last;throw error;
 }
-
-const taxonomy = [
-  ['一、语音输入与转写', '1.1 识别准确率', '1.1.2 混杂语言与方言'],
-  ['一、语音输入与转写', '1.2 声学环境适应', '1.2.1 降噪与耳语'],
-  ['一、语音输入与转写', '1.3 上屏时延', '1.3.1 流式出字速度'],
-  ['二、AI润色与文本处理', '2.1 口语化清理', '2.1.1 语气词与废话消除'],
-  ['二、AI润色与文本处理', '2.1 口语化清理', '2.1.2 自动排版与结构化'],
-  ['二、AI润色与文本处理', '2.2 语音指令控制', '2.2.1 实时编辑指令'],
-  ['二、AI润色与文本处理', '2.2 语音指令控制', '2.2.2 语气风格切换与过度重写'],
-  ['二、AI润色与文本处理', '2.3 翻译与多语言', '2.3.1 跨语言翻译与语境转换'],
-  ['二、AI润色与文本处理', '2.4 个性化定制', '2.4.1 自定义热词与专有词库'],
-  ['二、AI润色与文本处理', '2.4 个性化定制', '2.4.2 上下文记忆与屏幕感知'],
-  ['三、软件交互与性能', '3.1 跨应用兼容', '3.1.1 界面交互与输入体验'],
-  ['三、软件交互与性能', '3.1 跨应用兼容', '3.1.2 系统权限与无障碍冲突'],
-  ['三、软件交互与性能', '3.1 跨应用兼容', '3.1.3 跨平台与特定设备适应'],
-  ['三、软件交互与性能', '3.2 设备与性能占用', '3.2.2 系统资源占用与卡顿'],
-  ['三、软件交互与性能', '3.3 隐私与离线', '3.3.1 离线与端侧识别需求'],
-  ['四、付费订阅与服务', '4.1 价格与套餐', '4.1.1 免费额度与试用限制'],
-  ['四、付费订阅与服务', '4.1 价格与套餐', '4.1.2 订阅定价与扣费争议']
-];
-const allowedPaths = new Set(taxonomy.map(parts => parts.join('\u0001')));
-const sentiments = new Set(['Positive', 'Neutral', 'Negative']);
-const labels = { Positive: '正向好评', Neutral: '中立讨论', Negative: '负面/痛点' };
-
-const payload = JSON.parse(await readFile(dataPath, 'utf8'));
-// Enrichment is scoped to the current collection run. This prevents a later
-// run from rewriting translation, summary, sentiment, or labels on historical
-// dynamic records already stored in comments.json.
-const currentRunIds = new Set(payload.new_record_keys || []);
-const needsEnrichment = record => !record.content_translation || !record.enrichment_sha256 ||
-  record.enrichment_sha256 !== record.raw_sha256 || record.category_lvl1 === '待分类';
-const pending = payload.records.filter(record => currentRunIds.has(`${record.source}:${record.source_id}`) && needsEnrichment(record));
-
-function validate(result, source) {
-  if (!result || result.id !== source.id) throw new Error(`Mismatched result id for ${source.id}`);
-  const sentiment = sentiments.has(result.sentiment) ? result.sentiment : source.sentiment;
-  const translation = String(result.content_translation || '').trim();
-  const summary = String(result.summary || '').trim();
-  const tag = String(result.tag || '').trim();
-  if (!translation || !summary || !tag) throw new Error(`Incomplete enrichment for ${source.id}`);
-  const categories = [result.category_lvl1, result.category_lvl2, result.category_lvl3].map(value => String(value || '').trim());
-  const generic = categories.every(value => value === '');
-  if (!generic && !allowedPaths.has(categories.join('\u0001'))) throw new Error(`Invalid taxonomy for ${source.id}`);
-  return {
-    content_translation: translation,
-    sentiment,
-    sentimentLabel: labels[sentiment],
-    tag,
-    category_lvl1: categories[0],
-    category_lvl2: categories[1],
-    category_lvl3: categories[2],
-    summary,
-    enrichment_provider: 'deepseek',
-    enrichment_model: model,
-    enrichment_sha256: source.raw_sha256,
-    enriched_at: new Date().toISOString()
-  };
-}
-
-async function enrichBatch(records, attempt = 1) {
-  const response = await fetch(`${apiBase.replace(/\/$/, '')}/chat/completions`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      response_format: { type: 'json_object' },
-      messages: [
-        {
-          role: 'system',
-          content: `你是AI语音产品评论分析器。只返回JSON对象，格式为{"records":[...] }。每条必须包含 id、content_translation、sentiment、tag、category_lvl1、category_lvl2、category_lvl3、summary。sentiment只能为Positive/Neutral/Negative。翻译必须忠实，不添加原文没有的信息。summary和tag必须简洁且基于原文。三级分类只能从下列完整路径中选择；若评论只是good app、great、very bad等无具体功能细节的泛评，三级分类全部返回空字符串。分类路径：${JSON.stringify(taxonomy)}`
-        },
-        {
-          role: 'user',
-          content: JSON.stringify(records.map(({ id, product, platform, rating, content_original }) => ({ id, product, platform, rating, content_original })))
-        }
-      ]
-    })
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    if (attempt < 3 && (response.status === 429 || response.status >= 500)) {
-      await new Promise(resolve => setTimeout(resolve, attempt * 3000));
-      return enrichBatch(records, attempt + 1);
-    }
-    throw new Error(`DeepSeek API ${response.status}: ${detail.slice(0, 300)}`);
+function textField(key,allowEmpty=false){return v=>{if(!v||typeof v[key]!=='string'||(!allowEmpty&&!v[key].trim()))throw new Error('Invalid '+key);return v[key].trim();};}
+console.log(`Latest prompts: ${dictionary.size} classification paths; ${pending.length} NEW reviews to process.`);
+for(const source of pending){
+ try{
+  const original={product:source.product,content_original:source.content_original};
+  const result={};
+  result.content_translation=await ask('translation',{content_original:source.content_original},textField('content_translation',!source.content_original));
+  result.summary=await ask('summary',original,textField('summary',true));
+  result.sentiment=await ask('sentiment',original,v=>{if(!Object.hasOwn(labels,v?.sentiment))throw new Error('Invalid sentiment');return v.sentiment;});
+  const categoryInput={product:source.product,summary:result.summary};
+  const categories=await ask('taxonomy',categoryInput,v=>{
+   if(v?.needs_original===true)return {needs_original:true};
+   return validateCategories(v,dictionary);
+  },'本次未提供原文。若属于需要回查原文的不确定情况，只返回 {"needs_original":true}，不要猜测；否则按既定格式输出三个分类字段。');
+  Object.assign(result,categories.needs_original?await ask('taxonomy',{...categoryInput,content_original:source.content_original},v=>validateCategories(v,dictionary)):categories);
+  if(source.product==='Simeji'){
+   const voice=await ask('filter',{n:1,...original},v=>{
+    const i=v?.items?.[0];
+    if(v?.items?.length!==1||i?.n!==1||!['明确相关','不确定','不相关'].includes(i?.decision)||typeof i.reason!=='string'||!Array.isArray(i.evidence)||i.evidence.some(e=>typeof e!=='string'||!source.content_original.includes(e)))throw new Error('Invalid Simeji decision or non-verbatim evidence');
+    return i;
+   });
+   result.voice_relevance=voice.decision;result.voice_evidence=voice.evidence;result.voice_reason=voice.reason;
+   result.is_voice_related=voice.decision==='不确定'?null:voice.decision==='明确相关';
   }
-  const body = await response.json();
-  const parsed = JSON.parse(body.choices?.[0]?.message?.content || '{}');
-  if (!Array.isArray(parsed.records) || parsed.records.length !== records.length) throw new Error('DeepSeek returned an incomplete batch');
-  return parsed.records;
+  Object.assign(source,result,{sentimentLabel:labels[result.sentiment],enrichment_provider:'deepseek',enrichment_model:model,enrichment_sha256:source.raw_sha256,enrichment_prompt_sha256:promptHash,enriched_at:new Date().toISOString(),enrichment_status:'complete'});
+  completed++;await save();console.log(`Completed ${completed}/${pending.length}; ${source.id}`);
+ }catch(error){
+  source.enrichment_status='pending';
+  failed.push({id:source.id,source:source.source,source_id:source.source_id,...(error.detail||{reason:error.message})});
+  await save();console.warn(`Pending review ${source.id}: ${error.message}`);
+ }
 }
-
-async function enrichAndValidate(records, attempt = 1) {
-  try {
-    const results = await enrichBatch(records);
-    const byId = new Map(results.map(result => [result.id, result]));
-    return records.map(source => ({ source, enrichment: validate(byId.get(source.id), source) }));
-  } catch (error) {
-    if (attempt < 3) {
-      console.warn(`Enrichment validation failed (attempt ${attempt}/3): ${error.message}`);
-      await new Promise(resolve => setTimeout(resolve, attempt * 1000));
-      return enrichAndValidate(records, attempt + 1);
-    }
-    throw error;
-  }
-}
-
-console.log(`Enriching ${pending.length} of ${payload.records.length} verified records.`);
-const failed = [];
-for (let offset = 0; offset < pending.length; offset += batchSize) {
-  const batch = pending.slice(offset, offset + batchSize);
-  let validated = [];
-  try {
-    validated = await enrichAndValidate(batch);
-  } catch (batchError) {
-    console.warn(`Batch validation failed; retrying ${batch.length} records individually: ${batchError.message}`);
-    for (const source of batch) {
-      try {
-        validated.push(...await enrichAndValidate([source]));
-      } catch (error) {
-        failed.push({ id: source.id, error: error.message });
-        console.error(`Skipped enrichment for ${source.id}: ${error.message}`);
-      }
-    }
-  }
-  for (const { source, enrichment } of validated) Object.assign(source, enrichment);
-  await writeFile(dataPath, JSON.stringify(payload, null, 2) + '\n');
-  console.log(`Enriched ${Math.min(offset + batch.length, pending.length)}/${pending.length}`);
-}
-
-if (failed.length) {
-  console.warn(`Enrichment completed with ${failed.length} skipped record(s): ${failed.map(item => item.id).join(', ')}`);
-}
-
+await mkdir(path.join(root,'data/enrichment'),{recursive:true});
+await writeFile(path.join(root,'data/enrichment/latest.json'),JSON.stringify({prompt_sha256:promptHash,total:pending.length,completed,failed},null,2)+'\n');
+console.log(`Completed ${completed}; pending ${failed.length}. Historical records were not processed.`);
+if(failed.length)process.exitCode=1;

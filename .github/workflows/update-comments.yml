@@ -28,10 +28,17 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           DEEPSEEK_API_KEY: ${{ secrets.DS_YYT }}
           DEEPSEEK_MODEL: deepseek-chat
+      - name: Upload analysis diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-analysis-diagnostics
+          path: data/enrichment/
+          if-no-files-found: ignore
       - name: Commit dynamic data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comments.json data/raw data/weekly data/rejected data/pending-review.json
+          git add comments.json data/raw data/weekly data/enrichment data/rejected data/pending-review.json
           git diff --cached --quiet || git commit -m "Update v2 dynamic comments"
           git push
