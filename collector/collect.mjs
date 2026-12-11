@@ -5,10 +5,13 @@ import gplay from 'google-play-scraper';
 import {weeklyWindow,inWindow} from '../lib/data.mjs';
 
 const root = process.cwd();
+const testMode = process.env.TEST_MODE === 'true';
+const runRoot = testMode ? path.join(root, 'data/test') : root;
+const testWindow = testMode ? { start: new Date(process.env.TEST_START), end: new Date(process.env.TEST_END), timezone: 'Asia/Shanghai' } : weeklyWindow(new Date());
 const config = JSON.parse(await readFile(path.join(root, 'config/products.json'), 'utf8'));
 const fetchedAt = new Date().toISOString();
 const runId = fetchedAt.replace(/[:.]/g, '-');
-const rawDir = path.join(root, 'data/raw', runId);
+const rawDir = path.join(runRoot, 'data/raw', runId);
 await mkdir(rawDir, { recursive: true });
 
 const sha256 = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -19,7 +22,7 @@ const pending = [];
 
 async function saveEvidence(source, id, raw) {
   const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
-  const relative = `data/raw/${runId}/${source}-${safeId}.json`;
+  const relative = `${testMode ? 'data/test/' : ''}data/raw/${runId}/${source}-${safeId}.json`;
   await writeFile(path.join(root, relative), JSON.stringify(raw, null, 2) + '\n');
   return relative;
 }
@@ -64,7 +67,7 @@ for (const app of config.google_play) {
           risk_status: 'Verified',
           risk_label: '官方商店响应已留证',
           url: `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.app_id)}&reviewId=${encodeURIComponent(sourceId)}`,
-          id: `GP-${sourceId}`
+          id: `GP-${sourceId}`, ...(testMode ? { is_test: true, test_run_id: runId } : {})
         });
       }
     }
@@ -104,7 +107,7 @@ for (const app of config.app_store || []) {
           verification_status: 'official_api_verified', risk_status: 'Verified',
           risk_label: 'Apple 官方评论响应已留证',
           url: cleanText(review.link?.attributes?.href) || `https://apps.apple.com/${country}/app/id${app.app_id}`,
-          id: `AS-${country}-${sourceId}`
+          id: `AS-${country}-${sourceId}`, ...(testMode ? { is_test: true, test_run_id: runId } : {})
         });
       }
     }
@@ -152,7 +155,7 @@ if (process.env.PRODUCT_HUNT_TOKEN) {
         verification_status: 'official_api_verified', risk_status: 'Verified',
         risk_label: 'Product Hunt 官方用户评论响应已留证',
         url: `${post.url || `https://www.producthunt.com/posts/${item.slug}`}#comment-${sourceId}`,
-        id: `PH-${sourceId}`
+        id: `PH-${sourceId}`, ...(testMode ? { is_test: true, test_run_id: runId } : {})
       });
     }
   }
@@ -188,7 +191,7 @@ if (process.env.X_BEARER_TOKEN) {
         verification_status: 'official_api_verified', risk_status: 'Verified',
         risk_label: 'X API v2 原创公开帖子已留证',
         url: `https://x.com/${encodeURIComponent(user?.username || 'i')}/status/${tweet.id}`,
-        id: `X-${tweet.id}`
+        id: `X-${tweet.id}`, ...(testMode ? { is_test: true, test_run_id: runId } : {})
       });
     }
   }
@@ -233,7 +236,7 @@ for (const product of config.hacker_news) {
       risk_status: 'Pending',
       risk_label: 'API 原文已留证，产品相关性待人工复核',
       url: `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.story_id || sourceId)}`,
-      id: `HN-${sourceId}`
+      id: `HN-${sourceId}`, ...(testMode ? { is_test: true, test_run_id: runId } : {})
     });
   }
 }
@@ -279,7 +282,7 @@ if (process.env.REDDIT_CLIENT_ID && process.env.REDDIT_CLIENT_SECRET) {
         tag: '待证据化分类', category_lvl1: '待分类', category_lvl2: '待分类', category_lvl3: '待分类',
         fetched_at: fetchedAt, raw_sha256: sha256(post), evidence_ref: evidenceRef,
         verification_status: 'public_api_candidate', risk_status: 'Pending', risk_label: '官方 API 原文已留证，产品相关性待人工复核',
-        url: `https://www.reddit.com${post.permalink}`, id: `RD-${post.id}`
+        url: `https://www.reddit.com${post.permalink}`, id: `RD-${post.id}`, ...(testMode ? { is_test: true, test_run_id: runId } : {})
       });
     }
   }
@@ -288,15 +291,15 @@ if (process.env.REDDIT_CLIENT_ID && process.env.REDDIT_CLIENT_SECRET) {
 // Keep an immutable snapshot of this collection run for audit and recovery.
 // Use the run timestamp so repeated local runs on the same day never overwrite
 // an earlier snapshot.
-const weeklyDir = path.join(root, 'data/weekly');
+const weeklyDir = path.join(runRoot, testMode ? 'weekly' : 'data/weekly');
 await mkdir(weeklyDir, { recursive: true });
 const snapshot = {
   schema_version: '1.0',
   generated_at: fetchedAt,
-  window: weeklyWindow(new Date(fetchedAt)),
-  records: records.filter(r=>inWindow(r,weeklyWindow(new Date(fetchedAt))))
+  window: testWindow,
+  records: records.filter(r=>inWindow(r,testWindow))
 };
 await writeFile(path.join(weeklyDir, `${runId}.json`), JSON.stringify(snapshot, null, 2) + '\n');
-await writeFile(path.join(root, 'data/collected.json'), JSON.stringify(snapshot, null, 2) + '\n');
-await writeFile(path.join(root, 'data/pending-review.json'), JSON.stringify({ schema_version: '1.0', generated_at: fetchedAt, records: pending.filter(r=>inWindow(r,snapshot.window)) }, null, 2) + '\n');
+await writeFile(path.join(runRoot, testMode ? 'collected.json' : 'data/collected.json'), JSON.stringify(snapshot, null, 2) + '\n');
+await writeFile(path.join(runRoot, testMode ? 'pending-review.json' : 'data/pending-review.json'), JSON.stringify({ schema_version: '1.0', generated_at: fetchedAt, records: pending.filter(r=>inWindow(r,snapshot.window)).map(r=>({...r,is_test:true,test_run_id:runId})) }, null, 2) + '\n');
 console.log(`Collected ${snapshot.records.length} in-window official-product records; ${pending.length} public-API candidates require product relevance review.`);
