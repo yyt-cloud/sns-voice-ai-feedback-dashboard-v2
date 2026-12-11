@@ -5,7 +5,7 @@ on:
     paths: ['index.html', 'dynamic-data.js', 'comments.json', '.github/workflows/pages.yml']
   workflow_dispatch:
   workflow_run:
-    workflows: ['Update v2 dynamic comments']
+    workflows: ['Update v2 dynamic comments', 'Test October-December pipeline every 10 minutes']
     types: [completed]
 permissions:
   actions: read
