@@ -11,8 +11,10 @@ await writeFile(path.join(dir,'comments.json'),JSON.stringify({records:[]}));
 await mkdir(path.join(dir,'data'),{recursive:true}); await writeFile(path.join(dir,'data/analysis-queue.json'),JSON.stringify({records:[]}));
 run('collector/collect.mjs');
 const collected=JSON.parse(await readFile(path.join(dir,'data/test/collected.json')));
+const pendingReview=JSON.parse(await readFile(path.join(dir,'data/test/pending-review.json')));
 // Every record fetched in the test window enters validation and the LLM pipeline.
-const selected=collected.records.slice();
+// This includes Hacker News public API candidates, which are kept for review.
+const selected=[...(collected.records||[]), ...(pendingReview.records||[])];
 await writeFile(path.join(dir,'data/collected.json'),JSON.stringify({...collected,records:selected}));
 run('validator/validate.mjs'); run('enricher/enrich.mjs',true);
 const analysed=JSON.parse(await readFile(path.join(dir,'comments.json')));

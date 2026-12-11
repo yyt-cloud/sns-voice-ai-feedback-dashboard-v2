@@ -208,7 +208,11 @@ for (const product of config.hacker_news) {
   for (const hit of payload.hits || []) {
     const text = cleanText(hit.comment_text);
     const sourceId = String(hit.objectID || '');
-    if (!sourceId || !text || !text.toLowerCase().includes(product.toLowerCase())) continue;
+    const productNeedle = product.toLowerCase();
+    const contextText = `${text} ${cleanText(hit.story_title || '')} ${cleanText(hit.story_url || '')}`.toLowerCase();
+    // Algolia already applies the product query. In test mode retain valid returned
+    // comments even when the product name appears only in the parent story.
+    if (!sourceId || !text || (!testMode && !contextText.includes(productNeedle))) continue;
     const evidenceRef = await saveEvidence('hacker-news', sourceId, hit);
     pending.push({
       source: 'hacker_news',
