@@ -27,6 +27,7 @@ jobs:
           TEST_MODE: 'true'
           TEST_START: '2026-10-01T00:00:00+08:00'
           TEST_END: '2027-01-01T00:00:00+08:00'
+          ANALYSIS_LIMIT: '100000'
         run: node scripts/test-window-pipeline.mjs
       - name: Append successful test records to dashboard data
         env:
