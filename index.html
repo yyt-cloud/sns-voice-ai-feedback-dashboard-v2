@@ -1246,7 +1246,7 @@
       }
 
       const weeks = [];
-      wednesdays.forEach((wedDay, idx) => {
+      wednesdays.slice(0, 4).forEach((wedDay, idx) => {
         const end=new Date(Date.UTC(year,month-1,wedDay,1));
         const start=new Date(+end-7*86400000);
         weeks.push({key:'W'+(idx+1),label:month+'月第'+(idx+1)+'周（周三09:00截止）',
