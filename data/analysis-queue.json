@@ -35,7 +35,7 @@
       "enrichment_status": "pending",
       "analysis_cache": {},
       "review_issues": "摘要将“stuck on permit to show on all apps”扩展为“无法继续使用”；原文只明确说卡在该权限处，未明确说明无法继续使用整个应用，属于未明示的结果推断。; 分类存在口径歧义：原文说明卡在“允许在所有应用上显示”的权限处，但未明确说明授权操作失败、无法完成或反复请求，尚不足以确定为“权限授权问题”，需待审。",
-      "last_error": "Semantic review: 摘要将“stuck on permit to show on all apps”扩展为“无法继续使用”；原文只明确说卡在该权限处，未明确说明无法继续使用整个应用，属于未明示的结果推断。; 分类存在口径歧义：原文说明卡在“允许在所有应用上显示”的权限处，但未明确说明授权操作失败、无法完成或反复请求，尚不足以确定为“权限授权问题”，需待审。"
+      "last_error": "AI HTTP 401: Authentication Error, [网关提示] 你的 Key 尚未激活(或已被管理员停用),网关拒绝了这次请求;配置本身没问题,请联系管理员 zhaohengqian 激活,激活后无需修改任何配置即可使用。Key 状态见 https://mytoken.gburouter.com/access 。Key is blocked. Update via `/key/unblock` if you're an admin."
     },
     {
       "source": "google_play",
