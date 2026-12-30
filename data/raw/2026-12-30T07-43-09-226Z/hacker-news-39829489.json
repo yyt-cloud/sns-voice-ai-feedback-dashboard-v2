@@ -1,0 +1,41 @@
+{
+  "_highlightResult": {
+    "author": {
+      "matchLevel": "none",
+      "matchedWords": [],
+      "value": "the_king"
+    },
+    "comment_text": {
+      "fullyHighlighted": false,
+      "matchLevel": "full",
+      "matchedWords": [
+        "aqua",
+        "voice"
+      ],
+      "value": "We agree totally; <em>voice</em> only can be ridiculous, for example, if you're spelling out a username or something.<p>The sandbox doesn't have typing, but the full app does - you can switch between typing and talking seamlessly there.<p>(written with <em>Aqua</em>)"
+    },
+    "story_title": {
+      "fullyHighlighted": false,
+      "matchLevel": "full",
+      "matchedWords": [
+        "aqua",
+        "voice"
+      ],
+      "value": "Launch HN: <em>Aqua</em> <em>Voice</em> (YC W24) – <em>Voice</em>-driven text editor"
+    }
+  },
+  "_tags": [
+    "comment",
+    "author_the_king",
+    "story_39828686"
+  ],
+  "author": "the_king",
+  "comment_text": "We agree totally; voice only can be ridiculous, for example, if you&#x27;re spelling out a username or something.<p>The sandbox doesn&#x27;t have typing, but the full app does - you can switch between typing and talking seamlessly there.<p>(written with Aqua)",
+  "created_at": "2024-03-26T16:08:32Z",
+  "created_at_i": 1711469312,
+  "objectID": "39829489",
+  "parent_id": 39829317,
+  "story_id": 39828686,
+  "story_title": "Launch HN: Aqua Voice (YC W24) – Voice-driven text editor",
+  "updated_at": "2024-09-20T16:39:44Z"
+}

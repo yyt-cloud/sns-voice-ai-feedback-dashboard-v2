@@ -1,36 +1,5 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-23T06:57:08.706Z",
-  "records": [
-    {
-      "source": "hacker_news",
-      "source_id": "50921151",
-      "product_id": "Wispr Flow",
-      "product": "Wispr Flow",
-      "platform": "Hacker News",
-      "context": "Hacker News official Algolia API comment",
-      "author": "dimitrinakis",
-      "published_at": "2026-12-16T15:34:50.000Z",
-      "date": "2026-12-16 15:34",
-      "rating": null,
-      "content_original": "Hey guys, the team shipped Wispr Flow for Linux today. It should support the vast majority of set-ups! Hope you like it!",
-      "content_translation": "",
-      "sentiment": "Unclassified",
-      "sentimentLabel": "待分类",
-      "tag": "待证据化分类",
-      "category_lvl1": "待分类",
-      "category_lvl2": "待分类",
-      "category_lvl3": "待分类",
-      "fetched_at": "2026-12-23T06:57:08.706Z",
-      "raw_sha256": "32c2cb391453173bae0faefcf7a1350e000c3cd9675e3d092884b70223c92365",
-      "evidence_ref": "data/raw/2026-12-23T06-57-08-706Z/hacker-news-50921151.json",
-      "verification_status": "public_api_candidate",
-      "risk_status": "Pending",
-      "risk_label": "API 原文已留证，产品相关性待人工复核",
-      "url": "https://news.ycombinator.com/item?id=50921150",
-      "id": "HN-50921151",
-      "is_test": true,
-      "test_run_id": "2026-12-23T06-57-08-706Z"
-    }
-  ]
+  "generated_at": "2026-12-30T07:43:09.226Z",
+  "records": []
 }

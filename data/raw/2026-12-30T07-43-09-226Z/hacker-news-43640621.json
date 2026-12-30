@@ -1,0 +1,50 @@
+{
+  "_highlightResult": {
+    "author": {
+      "matchLevel": "none",
+      "matchedWords": [],
+      "value": "the_king"
+    },
+    "comment_text": {
+      "fullyHighlighted": false,
+      "matchLevel": "full",
+      "matchedWords": [
+        "aqua",
+        "voice"
+      ],
+      "value": "I think <em>Aqua</em> v1 had two problems:<p>1. The models weren't ready.<p>2. The interactions were often strained. Not every edit/change is easy to articulate with your <em>voice</em>.<p>If 1 had been our only problem, we might have had a hit. In reality, I think optimizing model errors allowed us to ignore some fundamental awkwardness in the experience. We've tried to rectify this with v2 by putting less emphasis on streaming for every interaction and less emphasis on commands, replacing it with context.<p>Hopefully it can become a tool in the toolbox."
+    },
+    "story_title": {
+      "fullyHighlighted": false,
+      "matchLevel": "full",
+      "matchedWords": [
+        "aqua",
+        "voice"
+      ],
+      "value": "Show HN: <em>Aqua</em> <em>Voice</em> 2 – Fast <em>Voice</em> Input for Mac and Windows"
+    },
+    "story_url": {
+      "matchLevel": "none",
+      "matchedWords": [],
+      "value": "https://withaqua.com"
+    }
+  },
+  "_tags": [
+    "comment",
+    "author_the_king",
+    "story_43634005"
+  ],
+  "author": "the_king",
+  "children": [
+    43643305
+  ],
+  "comment_text": "I think Aqua v1 had two problems:<p>1. The models weren&#x27;t ready.<p>2. The interactions were often strained. Not every edit&#x2F;change is easy to articulate with your voice.<p>If 1 had been our only problem, we might have had a hit. In reality, I think optimizing model errors allowed us to ignore some fundamental awkwardness in the experience. We&#x27;ve tried to rectify this with v2 by putting less emphasis on streaming for every interaction and less emphasis on commands, replacing it with context.<p>Hopefully it can become a tool in the toolbox.",
+  "created_at": "2025-04-10T04:29:43Z",
+  "created_at_i": 1744259383,
+  "objectID": "43640621",
+  "parent_id": 43640539,
+  "story_id": 43634005,
+  "story_title": "Show HN: Aqua Voice 2 – Fast Voice Input for Mac and Windows",
+  "story_url": "https://withaqua.com",
+  "updated_at": "2025-04-10T12:56:19Z"
+}

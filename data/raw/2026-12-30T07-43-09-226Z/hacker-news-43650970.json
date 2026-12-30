@@ -1,0 +1,47 @@
+{
+  "_highlightResult": {
+    "author": {
+      "matchLevel": "none",
+      "matchedWords": [],
+      "value": "oulipo"
+    },
+    "comment_text": {
+      "fullyHighlighted": false,
+      "matchLevel": "full",
+      "matchedWords": [
+        "aqua",
+        "voice"
+      ],
+      "value": "Then submit a report, but for 100s of people using the open-source, free and extensible version, it works great!<p>For me with a small (but very accurate) whisper model it can be even faster than <em>AquaVoice</em>, and works locally (which is really important)"
+    },
+    "story_title": {
+      "fullyHighlighted": false,
+      "matchLevel": "full",
+      "matchedWords": [
+        "aqua",
+        "voice"
+      ],
+      "value": "Show HN: <em>Aqua Voice</em> 2 – Fast Voice Input for Mac and Windows"
+    },
+    "story_url": {
+      "matchLevel": "none",
+      "matchedWords": [],
+      "value": "https://withaqua.com"
+    }
+  },
+  "_tags": [
+    "comment",
+    "author_oulipo",
+    "story_43634005"
+  ],
+  "author": "oulipo",
+  "comment_text": "Then submit a report, but for 100s of people using the open-source, free and extensible version, it works great!<p>For me with a small (but very accurate) whisper model it can be even faster than AquaVoice, and works locally (which is really important)",
+  "created_at": "2025-04-11T06:15:14Z",
+  "created_at_i": 1744352114,
+  "objectID": "43650970",
+  "parent_id": 43637517,
+  "story_id": 43634005,
+  "story_title": "Show HN: Aqua Voice 2 – Fast Voice Input for Mac and Windows",
+  "story_url": "https://withaqua.com",
+  "updated_at": "2025-04-11T06:16:06Z"
+}
